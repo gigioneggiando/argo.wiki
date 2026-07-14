@@ -22,5 +22,7 @@
 **Reference**
 - [[Guardrails & Safety|Guardrails-and-Safety]]
 - [[CLI Reference|CLI-Reference]]
+- [[Vulnerability Class Index|Vulnerability-Class-Index]]
+- [[Glossary & FAQ|Glossary-and-FAQ]]
 - [[Design Decisions|Design-Decisions]]
 - [[Roadmap]]

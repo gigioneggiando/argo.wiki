@@ -81,6 +81,11 @@ merge would silently drop a real finding); citation grounding is a deterministic
 that a finding's cited file/symbol actually exists in *this* repo, catching hallucinated citations
 before spending a validation session on them.
 
+The verification lifecycle of a single finding — every gate, and every way it can be dropped,
+downgraded, or kept — is shown here (full detail on the [Adversarial Validation](Feature-Adversarial-Validation) page):
+
+![Finding verification lifecycle](https://raw.githubusercontent.com/wiki/gigioneggiando/argo/finding_lifecycle.svg)
+
 ## The `AgentRunner` abstraction
 
 Every LLM call goes through one chokepoint, so guardrails and cost logging cannot be bypassed:

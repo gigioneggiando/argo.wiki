@@ -52,6 +52,15 @@ New to Argo? Read in this order:
 | [Benchmarks & Costs](Feature-Benchmarks-and-Costs) | Precision/recall/F1 against labeled suites, paired with real triager accept-rate and observed cost. |
 | [Web UI](Feature-Web-UI) | Paste a program, point at a repo, watch the run live, read the results — no CLI needed. |
 
+## Reference
+
+- [Guardrails & Safety](Guardrails-and-Safety) — the constraints enforced in code, with a capability map.
+- [CLI Reference](CLI-Reference) — every command and flag.
+- [Vulnerability Class Index](Vulnerability-Class-Index) — the archetype-keyed vuln-class reference injected into recon.
+- [Glossary & FAQ](Glossary-and-FAQ) — terms and common questions.
+- [Design Decisions](Design-Decisions) — why Argo is LLM-direct with no CPG/taint engine.
+- [Roadmap](Roadmap) — what's shipped and what's deferred.
+
 ## Principles (read this before pointing Argo at anything)
 
 Argo is for **authorized** security review only — your own code, bug-bounty programs with safe

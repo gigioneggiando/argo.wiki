@@ -3,6 +3,11 @@
 The non-negotiable rules are enforced **in code, not just in prompts**. This page maps each
 guardrail to where it's enforced, so you can verify it's real rather than take it on faith.
 
+The capability map shows the core invariant visually — Argo's sessions fall into three **disjoint**
+zones, and no session ever holds both repo access and network access at once:
+
+![Capability map — who gets what](https://raw.githubusercontent.com/wiki/gigioneggiando/argo/capability_map.svg)
+
 ## 1. Never auto-submit
 
 Stage 5 stops at DRAFT bundles; submission is a manual human action. There is **no submission code

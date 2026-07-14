@@ -5,6 +5,11 @@
 findings that survive get promoted. Default model: **Opus** — this is the lever on the
 accepted-report rate.
 
+The diagram shows the full **verification lifecycle** — where validation sits, and every way a
+finding can be dropped, downgraded, or kept as it travels to the report:
+
+![Finding verification lifecycle](https://raw.githubusercontent.com/wiki/gigioneggiando/argo/finding_lifecycle.svg)
+
 ## Downgrade, don't delete
 
 Validation is not binary confirm/refute. `refuted` is reserved for findings **provably contradicted
