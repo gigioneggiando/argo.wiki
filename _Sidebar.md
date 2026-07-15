@@ -21,6 +21,7 @@
 
 **Reference**
 - [[Guardrails & Safety|Guardrails-and-Safety]]
+- [[Determinism & Anti-Hallucination|Determinism-and-Anti-Hallucination]]
 - [[CLI Reference|CLI-Reference]]
 - [[Vulnerability Class Index|Vulnerability-Class-Index]]
 - [[Glossary & FAQ|Glossary-and-FAQ]]

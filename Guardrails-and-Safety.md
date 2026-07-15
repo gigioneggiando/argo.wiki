@@ -71,7 +71,10 @@ sha256, model, tokens, cost) even when the session errors — cost logging is ne
 
 They do not vouch for finding **quality** — that's the job of the audit and validation prompts (see
 [[Adversarial Validation|Feature-Adversarial-Validation]] and
-[[Benchmarks & Costs|Feature-Benchmarks-and-Costs]]). They guarantee the pipeline stays inside the
+[[Benchmarks & Costs|Feature-Benchmarks-and-Costs]]). For the adjacent question — *how the pipeline
+keeps a hallucinating, non-deterministic model trustworthy* (mechanical diffs, ground-truth build
+verification, physical caps, commit-pin reproducibility) — see
+[[Determinism & Anti-Hallucination|Determinism-and-Anti-Hallucination]]. They guarantee the pipeline stays inside the
 authorized envelope: source-static only, read-only, no submission, and no live contact unless you
 explicitly opt into the gated `live` stage — which itself stays scope-locked, read-only-by-default,
 capped, and audit-logged.
