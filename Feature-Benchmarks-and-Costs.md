@@ -25,6 +25,16 @@ argo bench --suite benchmarks/my-suite --fixes --ab-audit-model claude-sonnet-4-
 - The whole harness runs on the **mock runner at zero tokens**; only `--runner headless` measures
   real model quality (and costs money).
 
+### Reproducible corpora (`commit` pin)
+
+A `case.json` may set `"commit": "<sha>"` to pin the repo at a **specific revision** — essential for
+a **URL-backed** known-CVE case, otherwise a URL clones the default head where the bug may already be
+fixed. Argo fetches/checks out exactly that revision (also exposed as `argo pipeline --commit`).
+Because ingest clones `repo` even on the mock runner, **URL corpora live under a separate suite**
+(e.g. `benchmarks/corpora/`) so the default `benchmarks/` mock harness stays offline. Bundled real
+case: `benchmarks/corpora/gguf-tools-oob/` (antirez/gguf-tools pinned at the audited commit, labeled
+with Argo's confirmed heap-OOB / integer-overflow findings, several fixed upstream).
+
 ## Real-world triager accept-rate
 
 `argo feedback` records real outcomes for reported findings — whether a human triager actually

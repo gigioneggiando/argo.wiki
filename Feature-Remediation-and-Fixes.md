@@ -7,8 +7,13 @@ human** — never auto-applied, never submitted.
 
 ## How it works
 
-1. **Propose.** One model session per confirmed finding (read-only repo, artifact tools) writes a
-   unified diff to `runs/<id>/patches/<id>.diff`.
+1. **Propose.** One model session per confirmed finding (read-only repo, artifact tools) describes
+   the change in a `FIX.json` — either a **full-file rewrite** (`new_content`) or, for large files,
+   search/replace **`edits`** (each `search` must match the file exactly once). Argo then computes
+   the unified diff **mechanically** (`difflib`) into `runs/<id>/patches/<id>.diff`. Because the
+   model never writes hunk headers, it can't miscount `@@` ranges — the "corrupt patch" failure mode
+   that broke multi-hunk diffs on large real repos. (A raw `*.diff` is still accepted as a legacy
+   fallback.)
 2. **Verify, on an isolated copy** (the source mount is never touched):
    - baseline build/compile check on the copy → error set *B*;
    - apply the patch (`git apply -p1`, falling back to `patch --fuzz=0`);
