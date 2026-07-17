@@ -12,6 +12,7 @@
 | `sca` | SCA | dependency manifests → known-vuln pins (opt-out; no-op without manifests) |
 | `validate` | 4 | dedup + adversarial validation → `validated_findings.json` |
 | `corroborate` | — | opt-out, networked: cross-check vs. docs + VCS history |
+| `verify` | — | opt-in, offline: independently re-derive each survivor from source, cross-finding aware → split/merge/correct |
 | `runtime` | — | opt-in sandboxed runtime verification → `runtime_results.json` |
 | `live` | — | ⚠️ opt-in, AUTHORIZED USE ONLY: bounded read-only requests to in-scope hosts |
 | `report` | 5 | `REPORT.md` + DRAFT submissions |
@@ -30,6 +31,7 @@ argo recon    --run RUN_ID
 argo run      --run RUN_ID
 argo sca      --run RUN_ID
 argo validate --run RUN_ID
+argo verify   --run RUN_ID [--max-findings N]
 argo report   --run RUN_ID
 argo pipeline --repo PATH_OR_URL [--brief BRIEF.txt] [--links LINKS.txt] [--commit SHA] [--dry-run] [--smoke]
 argo fix      --run RUN_ID [--no-verify] [--re-audit] [--docker IMAGE] [--build-cmd "CMD"] [--only ID,ID]
@@ -70,6 +72,8 @@ argo quality  [--program P] [--runs-dir DIR]
 | `--sca / --no-sca` | software-composition analysis between audit and validate. **On by default.** |
 | `--corroborate / --no-corroborate` | docs + VCS cross-check after validate. **On by default.** See [Docs & History Corroboration](Feature-Docs-and-History-Corroboration) |
 | `--docs-url URL` | pin a docs URL for corroboration (repeatable) |
+| `--verify / --no-verify` | opt-in deep-verify after corroborate: one full session per survivor, cross-finding aware. **Off by default** (most expensive stage). See [Deep Verify](Feature-Deep-Verify) |
+| `--verify-max-findings N` | (`--verify`) cap how many survivors get a deep-verify session |
 | `--accepted-risks FILE` | the vendor's intended/accepted-by-design behaviors — see [Design-Aware Impact Discipline](Feature-Design-Aware-Impact-Discipline) |
 | `--runtime` (+ `--runtime-image`/`--runtime-run-cmd`) | opt-in sandboxed runtime verification. See [Runtime Verification](Feature-Runtime-Verification) |
 | `--critic-passes N` | completeness-critic re-passes per audit focus. Default 1; `0` disables. |

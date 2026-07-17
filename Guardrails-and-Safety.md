@@ -39,6 +39,11 @@ launches, and asserts no network tool is present as a hard stop right before lau
   opt-in for non-destructive writes (DELETE never allowed), full audit logging. See
   [[Live Verification|Feature-Live-Verification]].
 
+**`verify` (deep-verify) is offline, not a third networked stage.** It gets full read-only repo
+access (`Read`/`Grep`/`Glob`/`Write`, no excerpt budget) but no network — same policy as `validate`.
+It's the deepest stage in tool *budget* (one full session per finding, never batched), but it still
+respects the same two-disjoint-capabilities rule as everything else. See [[Deep Verify|Feature-Deep-Verify]].
+
 ## 3. Repo mounted read-only to every session; the pipeline never patches
 
 The session's cwd is a separate writable scratch dir, never the repo — the repo is exposed only via

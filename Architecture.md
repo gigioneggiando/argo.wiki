@@ -10,7 +10,7 @@ stages, and produces a reviewable report. It writes **no audit logic of its own*
 
 ```
 argo/
-  cli.py            Typer CLI: ingest / recon / run / validate / corroborate / report / pipeline
+  cli.py            Typer CLI: ingest / recon / run / validate / corroborate / verify / report / pipeline
   orchestrator.py   wiring: build a RunContext, generate run IDs, drive the stages
   config.py         PipelineConfig: per-stage models, tool allowlists, budgets, caps
   context.py        RunContext (paths + scope loading + budget guard) + artifact collection
@@ -33,7 +33,8 @@ argo/
   verify.py         patch verification on an ISOLATED COPY (applies? compiles? no new errors?)
   benchmark.py      eval: score findings P/R/F1 vs labeled suites (by archetype / CWE) + A/B
   stages/
-    ingest.py  research.py  recon.py  audit.py  sca.py  validate.py  corroborate.py  runtime.py  report.py  live.py
+    ingest.py  research.py  recon.py  audit.py  sca.py  validate.py  corroborate.py  deep_verify.py
+    runtime.py  report.py  live.py
   prompts/          the assets, version-pinned (sha256 recorded per run)
 
 server/             HTTP API on top of the pipeline (FastAPI) — see the Web UI page
@@ -53,11 +54,12 @@ Each stage reads the previous stage's files from `runs/<RUN_ID>/` and writes its
 | SCA | `repo/` manifests, `scope.json` | `findings/dependencies.json` (opt-out) |
 | 4 Validate | `findings/`, `repo/`, `ground_truth.json` | `validated_findings.json` — see [Adversarial Validation](Feature-Adversarial-Validation) |
 | CORROBORATE | `validated_findings.json` | rewritten with a `corroboration` block + `fixed_upstream` appendix — see [Docs & History Corroboration](Feature-Docs-and-History-Corroboration) |
+| VERIFY | `validated_findings.json`, full `repo/` | rewritten with a `verification` block + `split_originals`/`merged_findings` appendices (opt-in) — see [Deep Verify](Feature-Deep-Verify) |
 | RUNTIME | `validated_findings.json`, `repo/` | `runtime_results.json` (opt-in) — see [Runtime Verification](Feature-Runtime-Verification) |
 | 5 Report | `validated_findings.json` | `REPORT.md`, `submission_drafts/`, ledger rows |
 
 `pipeline` runs 1→5 (SCA between audit and validate, corroborate after validate — both on by
-default), and **stops before any submission**.
+default; verify after corroborate — opt-in, off by default), and **stops before any submission**.
 
 ## Precision + depth uplift
 

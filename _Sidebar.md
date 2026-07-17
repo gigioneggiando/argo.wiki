@@ -10,6 +10,7 @@
 - [[Archetype-Driven Prompts|Feature-Archetype-Driven-Prompts]]
 - [[Adversarial Validation|Feature-Adversarial-Validation]]
 - [[Docs & History Corroboration|Feature-Docs-and-History-Corroboration]]
+- [[Deep Verify|Feature-Deep-Verify]]
 - [[Design-Aware Impact Discipline|Feature-Design-Aware-Impact-Discipline]]
 - [[Multi-Backend|Feature-Multi-Backend]]
 - [[Remediation & Fixes|Feature-Remediation-and-Fixes]]

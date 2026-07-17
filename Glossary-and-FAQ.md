@@ -49,6 +49,12 @@ rule out statically, kept with a concrete follow-up question rather than dropped
 outcomes: a finding the docs describe as intended (kept, flagged) / one already patched in a newer
 commit (moved to a report appendix, never silently deleted).
 
+**`reconfirmed` / `corrected` / `split` / `merged` / `inconclusive`** — [deep-verify](Feature-Deep-Verify)
+outcomes: independently re-derived as written / real bug with a wrong stated fact (kept, corrected) /
+one finding replaced by several independently-triggerable sub-bugs (original kept in an appendix) /
+folded into another survivor sharing its root cause (kept in an appendix) / a genuine, thorough
+attempt couldn't settle it from source alone (kept, flagged).
+
 **SCA** — software-composition analysis: the opt-out stage that reads dependency manifests and flags
 pinned versions with known advisories as a `dependencies` focus (CWE-1104).
 
@@ -119,9 +125,9 @@ for a hard per-run ceiling. See [Getting Started](Getting-Started).
 
 **A run hit a session/rate limit partway through — is the work lost?**
 No. Chain accounts/backends with `--claude-accounts a,b --fallback codex` so a 429 transparently
-self-heals onto the next. A validate/corroborate session that couldn't run leaves its findings
-survivors (never dropped); just re-run `argo validate <run_id>` / `argo corroborate <run_id>` once
-the limit resets. See [Multi-Backend](Feature-Multi-Backend).
+self-heals onto the next. A validate/corroborate/verify session that couldn't run leaves its
+findings survivors (never dropped); just re-run `argo validate <run_id>` / `argo corroborate
+<run_id>` / `argo verify <run_id>` once the limit resets. See [Multi-Backend](Feature-Multi-Backend).
 
 **Runtime verification did nothing — why?**
 It's opt-in (`--runtime`) and best-effort: it needs Docker plus a launcher recipe (explicit image,
