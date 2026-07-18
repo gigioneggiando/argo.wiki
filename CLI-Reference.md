@@ -10,6 +10,7 @@
 | `recon` | 2 | `scope.json` + repo → `repo_profile.json` + custom prompts |
 | `run` | 3 | per-focus findings JSON |
 | `sca` | SCA | dependency manifests → known-vuln pins (opt-out; no-op without manifests) |
+| `second-opinion` | — | opt-in: N independent blind recon+audit passes, merged into `findings/` |
 | `validate` | 4 | dedup + adversarial validation → `validated_findings.json` |
 | `corroborate` | — | opt-out, networked: cross-check vs. docs + VCS history |
 | `verify` | — | opt-in, offline: independently re-derive each survivor from source, cross-finding aware → split/merge/correct |
@@ -30,6 +31,7 @@ argo ingest   --repo PATH_OR_URL [--brief BRIEF.txt] [--links LINKS.txt] [--run 
 argo recon    --run RUN_ID
 argo run      --run RUN_ID
 argo sca      --run RUN_ID
+argo second-opinion --run RUN_ID --passes N [--backend BACKEND]
 argo validate --run RUN_ID
 argo verify   --run RUN_ID [--max-findings N]
 argo report   --run RUN_ID
@@ -70,6 +72,8 @@ argo quality  [--program P] [--runs-dir DIR]
 |---|---|
 | `--research / --no-research` | Stage-0 web OSINT before recon. **On by default.** See [Threat-Informed Audit](Feature-Threat-Informed-Audit) |
 | `--sca / --no-sca` | software-composition analysis between audit and validate. **On by default.** |
+| `--second-opinion N` | run N independent blind recon+audit passes, merged in before validate. **Off by default (0).** See [Second Opinion](Feature-Second-Opinion) |
+| `--second-opinion-backend BACKEND` | (`--second-opinion`) run the extra passes on a different backend than the primary, for genuine cross-engine diversity. Default: reuse the primary's backend |
 | `--corroborate / --no-corroborate` | docs + VCS cross-check after validate. **On by default.** See [Docs & History Corroboration](Feature-Docs-and-History-Corroboration) |
 | `--docs-url URL` | pin a docs URL for corroboration (repeatable) |
 | `--verify / --no-verify` | opt-in deep-verify after corroborate: one full session per survivor, cross-finding aware. **Off by default** (most expensive stage). See [Deep Verify](Feature-Deep-Verify) |

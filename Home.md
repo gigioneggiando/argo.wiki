@@ -43,6 +43,7 @@ New to Argo? Read in this order:
 | [Archetype-Driven Prompts](Feature-Archetype-Driven-Prompts) | Classifies the software first, then writes custom, ground-truth-baked audit prompts for it. |
 | [Adversarial Validation](Feature-Adversarial-Validation) | A second model tries to *refute* every finding before it survives. |
 | [Docs & History Corroboration](Feature-Docs-and-History-Corroboration) | Cross-checks survivors against the project's own docs and VCS history. |
+| [Second Opinion](Feature-Second-Opinion) | Opt-in: N independent blind recon+audit passes, merged in before validate — recovers misses, corroborates hits. |
 | [Deep Verify](Feature-Deep-Verify) | Opt-in: one full session per finding independently re-derives it from source and reasons across the whole survivor set — split/merge/correct. |
 | [Design-Aware Impact Discipline](Feature-Design-Aware-Impact-Discipline) | Injects the vendor's accepted-by-design behaviors; blocks reflexive over-claiming. |
 | [Multi-Backend](Feature-Multi-Backend) | Same pipeline on Claude Code, the Codex CLI, or a local/OSS model — plus multi-account fallback. |

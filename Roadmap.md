@@ -21,12 +21,13 @@ repo, no auto-submit) — see [[Guardrails & Safety|Guardrails-and-Safety]].
 | 9 | Dynamic/runtime analysis (opt-in, sandboxed) | ✅ R1–R4 done |
 | 10 | Live target interaction (opt-in, scope-locked) | ✅ L1–L3 done |
 | 11 | Deep verify: independent re-derivation, cross-finding split/merge/correct (opt-in) | ✅ Done |
+| 12 | Second opinion: independent blind recon+audit passes, merged + corroborated before validate (opt-in) | ✅ Done |
 
 See the individual feature pages linked from [[Home]] for what each of these actually does.
 
 ## Under consideration (next)
 
-Two ideas evaluated alongside deep-verify; not yet started.
+One idea evaluated alongside deep-verify and second-opinion; not yet started.
 
 - **Native ASan PoC generation.** Automatically build a minimal harness for a memory-safety finding
   and compile it with AddressSanitizer to get a real crash trace, instead of a human writing one by
@@ -36,13 +37,6 @@ Two ideas evaluated alongside deep-verify; not yet started.
   function/struct rather than the whole app, and graceful, informative failure when the target can't
   be isolated that way. Needs scoping down (e.g. a narrow "single-function harness" case) before
   it's worth committing to as a general pipeline stage.
-- **Second-opinion + reconcile as a first-class pipeline mode.** Run recon+audit blind on 2-3
-  independent partitions or backends, then reconcile the resulting finding sets. Lower engineering
-  risk than it looks: it reuses existing recon/audit/validate machinery almost entirely, and
-  deep-verify's own cross-finding split/merge logic (see [[Deep Verify|Feature-Deep-Verify]]) already
-  does most of the "is this the same bug as that one" work needed to reconcile multiple runs, once
-  their raw findings are merged into one survivor set before verify runs. Proven methodology (used
-  manually, successfully, on two prior audit targets) — likely the better next investment of the two.
 
 ## Deliberately deferred
 

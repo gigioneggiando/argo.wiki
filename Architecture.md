@@ -33,8 +33,8 @@ argo/
   verify.py         patch verification on an ISOLATED COPY (applies? compiles? no new errors?)
   benchmark.py      eval: score findings P/R/F1 vs labeled suites (by archetype / CWE) + A/B
   stages/
-    ingest.py  research.py  recon.py  audit.py  sca.py  validate.py  corroborate.py  deep_verify.py
-    runtime.py  report.py  live.py
+    ingest.py  research.py  recon.py  audit.py  sca.py  second_opinion.py  validate.py  corroborate.py
+    deep_verify.py  runtime.py  report.py  live.py
   prompts/          the assets, version-pinned (sha256 recorded per run)
 
 server/             HTTP API on top of the pipeline (FastAPI) — see the Web UI page
@@ -52,6 +52,7 @@ Each stage reads the previous stage's files from `runs/<RUN_ID>/` and writes its
 | 2 Recon | `scope.json`, `repo/`, `research_brief.md` | `repo_profile.json`, `prompts/audit_*.md`, `synthesis_notes.md`, `ground_truth.json` — see [Archetype-Driven Prompts](Feature-Archetype-Driven-Prompts) |
 | 3 Audit | `prompts/`, `repo/` | `findings/<focus>.json`, `variant_logs/<focus>.md` |
 | SCA | `repo/` manifests, `scope.json` | `findings/dependencies.json` (opt-out) |
+| SECOND-OPINION | `scope.json`, `repo/` (each pass gets its own isolated run dir) | N independent blind `findings/second-opinion-N-*.json`, tagged with `source_pass` (opt-in) — see [Second Opinion](Feature-Second-Opinion) |
 | 4 Validate | `findings/`, `repo/`, `ground_truth.json` | `validated_findings.json` — see [Adversarial Validation](Feature-Adversarial-Validation) |
 | CORROBORATE | `validated_findings.json` | rewritten with a `corroboration` block + `fixed_upstream` appendix — see [Docs & History Corroboration](Feature-Docs-and-History-Corroboration) |
 | VERIFY | `validated_findings.json`, full `repo/` | rewritten with a `verification` block + `split_originals`/`merged_findings` appendices (opt-in) — see [Deep Verify](Feature-Deep-Verify) |
@@ -59,7 +60,8 @@ Each stage reads the previous stage's files from `runs/<RUN_ID>/` and writes its
 | 5 Report | `validated_findings.json` | `REPORT.md`, `submission_drafts/`, ledger rows |
 
 `pipeline` runs 1→5 (SCA between audit and validate, corroborate after validate — both on by
-default; verify after corroborate — opt-in, off by default), and **stops before any submission**.
+default; second-opinion between SCA and validate, verify after corroborate — both opt-in, off by
+default), and **stops before any submission**.
 
 ## Precision + depth uplift
 
