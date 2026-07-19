@@ -42,6 +42,31 @@ Every verdict — including `reconfirmed` — requires an `independent_derivatio
 file:line trail walked, the sibling/caller/callee functions opened, the struct/ABI/precondition
 detail confirmed. This is the audit trail that makes the pass trustworthy rather than just trusted.
 
+## Reachability against sibling consumers (added 2026-07-19)
+
+A finding can correctly identify a real, unbounded allocation or loop and still overclaim how easy
+it is to trigger, because a single flagged code path is never the whole story: the same untrusted
+field or byte range is often read by *other* code too, and if one of those other readers runs
+earlier in the same pipeline and fails safely on malformed input, it can incidentally block the
+flagged path from ever being reached for the simplest malicious construction — without being any
+kind of deliberate validation of that field.
+
+This surfaced from manual disclosure work, not from a deep-verify pipeline run: a hand-verified
+"tiny file instantly crashes the whole run" DoS finding didn't reproduce when an actual proof-of-concept
+was built and executed, because an unrelated dependency-scan pre-pass happened to walk the same bytes
+first, hit a plain caught exception on the malformed input, and flagged the item as already-erroneous
+before the real, unbounded allocation was ever attempted. The underlying missing bound was completely
+real; the specific reachability claim, as originally worded, was not — for that construction.
+
+Deep-verify's prompt now makes this an explicit required step: grep the whole repo for every other
+reader of the same untrusted field/bytes, check whether any plausibly runs *before* the flagged code
+and would fail in a way that gates it out of reach, and — if so — downgrade to `corrected` rather
+than silently `reconfirmed`, folding the caveat into `corrections` even when the underlying defect
+still stands. This is exactly the kind of cross-call-site reasoning [[Adversarial Validation|Feature-Adversarial-Validation]]
+and [[Docs & History Corroboration|Feature-Docs-and-History-Corroboration]] cannot do from an
+excerpt in isolation — it needs deep-verify's unbounded repo access and one-session-per-finding
+budget.
+
 ## How it's gated
 
 - **Opt-in, off by default** — `--verify/--no-verify` on `pipeline`, or `argo verify --run RUN_ID`
