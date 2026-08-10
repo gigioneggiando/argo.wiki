@@ -34,6 +34,16 @@ This automates the two false-positive modes vendors push back on most in real di
 Survivors are batched (default 8 per session, same rationale as validation's batching) into shared
 corroboration sessions.
 
+## Self-consistency backstop
+
+The model corroborating a finding occasionally writes a rationale that itself asserts
+vendor-confirmed/documented intent while the structured verdict it returns alongside that same
+rationale still says `corroborated` — a real self-contradiction, not a hypothetical (this happened
+on real findings and nearly shipped them as new vulnerabilities before a human caught it by hand).
+A deterministic, high-precision check now catches this and corrects the verdict to
+`design_accepted` — but never silently: the model's original call is preserved and surfaced in the
+report with an explicit "auto-corrected" note, so a human reviewing before disclosure can double-check it.
+
 ## Why this exists (the calibration behind it)
 
 This stage was directly motivated by real vendor disclosure replies: reporting a bug that was
