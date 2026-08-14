@@ -10,8 +10,7 @@ pipeline every CLI command drives.
 python -m argo.cli serve --open    # starts the API + UI, opens http://127.0.0.1:8000
 ```
 
-Or double-click `start.cmd` (Windows) / run `./start.sh`. **Localhost only** — it runs an agent over
-arbitrary repos; do not expose it unauthenticated.
+**Localhost only** — it runs an agent over arbitrary repos; do not expose it unauthenticated.
 
 ## Stack — deliberately no build step
 

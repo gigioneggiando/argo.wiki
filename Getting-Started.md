@@ -89,7 +89,7 @@ If you'd rather not use the CLI at all:
 python -m argo.cli serve --open    # starts the API + UI, opens http://127.0.0.1:8000
 ```
 
-Or just double-click `start.cmd` (Windows) / run `./start.sh`. See [[Web UI|Feature-Web-UI]].
+See [[Web UI|Feature-Web-UI]].
 
 ## Useful low-cost flags
 
