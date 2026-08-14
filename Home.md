@@ -51,6 +51,7 @@ New to Argo? Read in this order:
 | [Interrogation Chat](Feature-Interrogation-Chat) | Ask "why didn't you find X?" — with a real re-validation path, not just a chatty answer. |
 | [Runtime Verification](Feature-Runtime-Verification) | Opt-in: boots the OSS target in a sealed sandbox and confirms findings with a real HTTP PoC. |
 | [Live Verification](Feature-Live-Verification) | Opt-in, authorized-only: bounded, in-scope, read-only requests against the program's real hosts. |
+| [ASan PoC Generation](Feature-ASan-PoC) | Opt-in, C/C++ only: the model writes a minimal harness, a fixed non-LLM executor compiles and runs it under AddressSanitizer in a network-isolated container — a real crash trace instead of a hand-written PoC. |
 | [Benchmarks & Costs](Feature-Benchmarks-and-Costs) | Precision/recall/F1 against labeled suites, paired with real triager accept-rate and observed cost. |
 | [Web UI](Feature-Web-UI) | Paste a program, point at a repo, watch the run live, read the results — no CLI needed. |
 
@@ -62,6 +63,7 @@ New to Argo? Read in this order:
 - [Glossary & FAQ](Glossary-and-FAQ) — terms and common questions.
 - [Design Decisions](Design-Decisions) — why Argo is LLM-direct with no CPG/taint engine.
 - [Roadmap](Roadmap) — what's shipped and what's deferred.
+- [Releases](https://github.com/gigioneggiando/argo/releases) / [Changelog](https://github.com/gigioneggiando/argo/blob/main/CHANGELOG.md) — Argo follows [Semantic Versioning](https://semver.org/), currently pre-1.0 (the CLI/config/API surface isn't stable yet).
 
 ## Principles (read this before pointing Argo at anything)
 

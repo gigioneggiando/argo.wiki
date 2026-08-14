@@ -70,6 +70,50 @@ the next account/backend instead of degrading or failing. When a session-limit e
 human-readable reset time, it's pulled out into the error message and the run's log, so you know
 exactly when it's safe to retry.
 
+### Failure-kind classification drives the right response, not one-size-fits-all retry
+
+Every `RunnerError` carries a `failure_kind`, classified from the real error text against confirmed-
+live signatures rather than treating every failure the same way:
+
+| Kind | Real confirmed signature | Response |
+|---|---|---|
+| `moderation_flagged` | Codex: `"flagged for possible cybersecurity risk"`. Claude: `"...safeguards flagged this message..."` | same-backend retry with a **neutral-register** prompt variant (below), short delay |
+| `credits_exhausted` | Codex: `"out of credits"` | 30-minute cooldown on that backend — retrying every few minutes against a dead account is pointless but harmless; a longer bench lets the run spend that time elsewhere |
+| `rate_limited` | a 429 / session-limit response | falls through to the next backend/account in the chain immediately |
+| `unknown_retryable` | anything else recoverable (timeout, empty output, transient infra) | default cooldown, then retried |
+
+A same-backend retry after a `moderation_flagged` or `credits_exhausted` classification waits
+first — back-to-back identical retries of a flagged prompt reliably got flagged again every time, a
+short spaced-out delay measurably didn't. A genuinely different backend in the fallback chain shares
+no such cooldown and fires immediately.
+
+### Neutral-register retry — a same-backend recovery, not just cross-backend fallback
+
+A moderation flag is a different problem from a rate limit: the same prompt, resent unchanged, tends
+to get flagged again. On a `moderation_flagged` failure, `AgentRunner.run()` retries **once, on the
+same backend**, with a caller-supplied neutral-register variant of the prompt — reworded narrative
+framing (e.g. "independently determine whether the report is correct" instead of "skeptical triager
+whose job is to reject... prove this one is wrong"; "an untrusted caller" instead of "an attacker"),
+same technical content, same requested output, same `PROHIBITED TECHNIQUES` block byte-for-byte.
+This is a **reactive** retry, not a preemptive rewrite: the normal prompt goes out by default
+everywhere, and the neutral variant is only ever generated and used after an actual flag. Covers
+`validate`, `deep_verify`, `audit`, and the [ASan PoC](Feature-ASan-PoC) harness-authoring session —
+each stage supplies its own neutral variant matching how it already builds its own prompt.
+
+This sits **underneath** the cross-backend `FallbackRunner` above, not instead of it: if the neutral
+retry also fails, the failure still propagates normally into the fallback chain. Three independent
+resilience layers — prompt variant, backend, whole stage (below) — with no interaction risk, since
+each only ever sees the layer below it's final outcome.
+
+### Orchestrator-level stage auto-retry
+
+Beyond a single call's retry/fallback, the orchestrator itself retries a whole **stage** in place
+(bounded, a couple of attempts) when a failure is retryable and not `credits_exhausted` — either
+after a short pause, or honoring a specific reset-time hint if the backend provided one, capped so an
+unattended run doesn't silently hang for hours waiting one out. A stopped run is never silently lost:
+every stage write is atomic (temp file + replace), and `argo resume <run_id>` picks a run back up
+from exactly where it stopped — printed automatically on any interruption, including Ctrl+C.
+
 ## Verify your backend
 
 ```bash
@@ -89,3 +133,5 @@ pointing at a stronger engine — no pipeline changes needed.
 
 - [[Architecture]] — the `AgentRunner` abstraction and per-stage model defaults.
 - [[Benchmarks & Costs|Feature-Benchmarks-and-Costs]] — where cross-model comparisons get measured.
+- [[ASan PoC Generation|Feature-ASan-PoC]] — a concrete stage whose harness-authoring sessions rely
+  on the moderation-flag classification and neutral-register retry above.

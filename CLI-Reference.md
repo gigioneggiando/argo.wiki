@@ -14,6 +14,7 @@
 | `validate` | 4 | dedup + adversarial validation → `validated_findings.json` |
 | `corroborate` | — | opt-out, networked: cross-check vs. docs + VCS history |
 | `verify` | — | opt-in, offline: independently re-derive each survivor from source, cross-finding aware → split/merge/correct |
+| `asan-poc` | — | opt-in, C/C++ only: model writes a harness, a fixed executor compiles+runs it under ASan/UBSan in a network-isolated container |
 | `runtime` | — | opt-in sandboxed runtime verification → `runtime_results.json` |
 | `live` | — | ⚠️ opt-in, AUTHORIZED USE ONLY: bounded read-only requests to in-scope hosts |
 | `report` | 5 | `REPORT.md` + DRAFT submissions |
@@ -34,6 +35,7 @@ argo sca      --run RUN_ID
 argo second-opinion --run RUN_ID --passes N [--backend BACKEND]
 argo validate --run RUN_ID
 argo verify   --run RUN_ID [--max-findings N]
+argo asan-poc --run RUN_ID [--max-findings N] [--asan-poc-image IMAGE]
 argo report   --run RUN_ID
 argo pipeline --repo PATH_OR_URL [--brief BRIEF.txt] [--links LINKS.txt] [--commit SHA] [--dry-run] [--smoke]
 argo fix      --run RUN_ID [--no-verify] [--re-audit] [--docker IMAGE] [--build-cmd "CMD"] [--only ID,ID]
@@ -79,6 +81,7 @@ argo quality  [--program P] [--runs-dir DIR]
 | `--verify / --no-verify` | opt-in deep-verify after corroborate: one full session per survivor, cross-finding aware. **Off by default** (most expensive stage). See [Deep Verify](Feature-Deep-Verify) |
 | `--verify-max-findings N` | (`--verify`) cap how many survivors get a deep-verify session |
 | `--accepted-risks FILE` | the vendor's intended/accepted-by-design behaviors — see [Design-Aware Impact Discipline](Feature-Design-Aware-Impact-Discipline) |
+| `--asan-poc` (+ `--asan-poc-max-findings`/`--asan-poc-image`) | opt-in, C/C++ only: sandboxed ASan/UBSan PoC generation after verify. **Off by default.** See [ASan PoC Generation](Feature-ASan-PoC) |
 | `--runtime` (+ `--runtime-image`/`--runtime-run-cmd`) | opt-in sandboxed runtime verification. See [Runtime Verification](Feature-Runtime-Verification) |
 | `--critic-passes N` | completeness-critic re-passes per audit focus. Default 1; `0` disables. |
 | `--dry-run` | ingest + recon, then STOP before any audit |
