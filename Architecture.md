@@ -34,7 +34,7 @@ argo/
   benchmark.py      eval: score findings P/R/F1 vs labeled suites (by archetype / CWE) + A/B
   stages/
     ingest.py  research.py  recon.py  audit.py  sca.py  second_opinion.py  validate.py  corroborate.py
-    deep_verify.py  asan_poc.py  runtime.py  report.py  live.py
+    deep_verify.py  asan_poc.py  runtime.py  live.py  evidence.py  report.py
   prompts/          the assets, version-pinned (sha256 recorded per run)
 
 server/             HTTP API on top of the pipeline (FastAPI) — see the Web UI page
@@ -58,11 +58,20 @@ Each stage reads the previous stage's files from `runs/<RUN_ID>/` and writes its
 | VERIFY | `validated_findings.json`, full `repo/` | rewritten with a `verification` block + `split_originals`/`merged_findings` appendices (opt-in) — see [Deep Verify](Feature-Deep-Verify) |
 | ASAN_POC | `validated_findings.json`, full `repo/` | rewritten with a `validation.asan_poc` block per eligible finding (opt-in, C/C++ memory-safety only) — see [ASan PoC Generation](Feature-ASan-PoC) |
 | RUNTIME | `validated_findings.json`, `repo/` | `runtime_results.json` (opt-in) — see [Runtime Verification](Feature-Runtime-Verification) |
-| 5 Report | `validated_findings.json` | `REPORT.md`, `submission_drafts/`, ledger rows |
+| EVIDENCE | `validated_findings.json`, current-run feedback | rewritten additive claim/evidence contract; no model or probe |
+| 5 Report | normalized `validated_findings.json` | `REPORT.md`, `submission_drafts/`, ledger rows |
 
-`pipeline` runs 1→5 (SCA between audit and validate, corroborate after validate — both on by
+`pipeline` runs 1→5 with the deterministic evidence gate immediately before report (SCA between audit and validate, corroborate after validate — both on by
 default; second-opinion between SCA and validate, verify and asan_poc after corroborate — all
 opt-in, off by default), and **stops before any submission**.
+
+## Evidence contract
+
+The evidence gate normalizes existing artifacts, rather than running another reviewer. Each finding
+has separate technical proof, claim status, and external disposition; a maintainer outcome never
+becomes technical proof. Stale source/revision snapshots, contradictions, and unsatisfied
+obligations remain visible and block drafts without deleting a finding. See
+[[Evidence Contract|Feature-Evidence-Contract]].
 
 ## Precision + depth uplift
 

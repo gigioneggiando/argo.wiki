@@ -30,6 +30,9 @@ its proposals.
 - **Scoring is a deterministic matcher, not an LLM judge.** [[Benchmarks & Costs|Feature-Benchmarks-and-Costs]]
   matches findings to labels by normalized CWE + file-suffix + line tolerance (`benchmark.score_run`).
 - **Dedup is a pure key** — `dedup_key` (file + line + CWE), not a model similarity call.
+- **Evidence normalization is deterministic and idempotent.** The pre-report evidence gate only
+  summarizes already-recorded artifacts. It keeps technical proof, claim status, and current-run
+  maintainer disposition separate; it neither calls a model nor makes a request.
 
 ## 2. Verify every model claim against ground truth
 
@@ -41,9 +44,9 @@ its proposals.
   `go build`, `cargo check`, or your `--build-cmd`/`--docker`) **and introduces no new errors** vs a
   pre-patch baseline — all on an isolated copy (`verify.verify_patch`). A model's "this is fixed" is
   worthless until the compiler agrees; `--re-audit` adds a second, unbiased check.
-- **Runtime / live confirmation.** A static hypothesis becomes `confirmed` only when an observed
-  runtime signal or in-scope HTTP response agrees, with a differential `control` probe to judge the
-  *difference*.
+- **Runtime / live confirmation.** Runtime proof requires an explicit interpretation plus a decisive
+  captured observation. A request merely meeting an expected status cannot promote a finding, and
+  raw response bodies stay in the native artifact rather than the normalized ledger.
 - **Adversarial, refute-first validation** ([[Adversarial Validation|Feature-Adversarial-Validation]]).
   A user-proposed "why didn't you find X?" candidate is re-validated the same way and labelled an
   interactive probe — never silently promoted into the findings set.

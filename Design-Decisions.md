@@ -9,8 +9,10 @@ Semgrep — but where those match hand-written rules/queries against a code grap
 read the source semantically**. The trade is explicit: no rules or queries to author, and it
 surfaces logic/authorization bugs that fixed patterns miss, but it is **probabilistic** (recall and
 precision vary by model and run) rather than deterministic and exhaustive. It's a **complement** to
-rule-based SAST, not a drop-in replacement — and a different tool from **dynamic** analyzers: Argo
-never executes the target, so it is not a DAST, fuzzer, or symbolic executor.
+rule-based SAST, not a drop-in replacement — and a different tool from **dynamic** analyzers:
+Argo is source-static by default. Its narrow ASan/runtime path executes only an isolated,
+egress-blocked copy, and live verification additionally requires authorization and scope locks; it
+is not a fuzzer or symbolic executor.
 
 **Bug bounty is one mode, not the identity.** The same engine runs as a general code auditor or as
 bug-bounty triage — see [[Two Modes|Two-Modes]]. The detection core is identical.
@@ -33,8 +35,9 @@ evidence, not closed forever. Why not:
 2. **Unproven ROI on top of a strong model.** A capable LLM already performs cross-file semantic
    reasoning that subsumes much of what a graph provides; no evidence yet that it misses flows a
    graph would catch.
-3. **Guardrail tension (the decisive one).** Build-based CPG tools must **compile the target** —
-   directly violating "no code execution, read-only, source-static only".
+3. **Guardrail tension (the decisive one).** Build-based CPG tools must **compile the target** on
+   every analysis. That conflicts with the default source-static path; Argo's narrow runtime
+   exception has a specific proof purpose, not a mandate to build every repository.
 4. **Complexity & maintenance.** A useful static-analysis layer is per-language and open-ended.
 5. **Methodological clarity for the study.** Bolting a graph engine on confounds the contribution —
    a confirmed finding could come from the LLM *or* the graph, and the two can't be separated
@@ -50,9 +53,12 @@ inter-procedural/multi-file data flows a graph would recover, a *parse-only* pat
 call-graph, no build) comes first; build-based CPG would come only after that, only as a data-flow
 validation aid, never as raw context. The trigger is measured evidence, not intuition.
 
-## Detection-only, read-only, never live (recap)
+## Detection-only by default; isolated runtime and gated live exceptions
 
-Full detail: [[Guardrails & Safety|Guardrails-and-Safety]].
+The pipeline stops at drafts. The target is read-only to model sessions, default analysis does not
+contact live hosts, and the evidence gate adds no model call or execution. Optional runtime/ASan
+operate in an egress-blocked environment; live verification is separately authorized, in-scope,
+rate-limited, and logged. Full detail: [[Guardrails & Safety|Guardrails-and-Safety]].
 
 ## Opt-in remediation, kept off the detection path
 

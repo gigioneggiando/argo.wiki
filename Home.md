@@ -19,8 +19,9 @@ tailored prompts instead of generic ones. It runs on whatever you have: **Claude
 Argo is an **LLM-native SAST** — a complement and alternative to rule-based static analyzers
 (CodeQL, Semgrep): nothing to write (no queries, no rule packs), and it catches logic/authorization
 bugs that fixed patterns miss, at the cost of being *probabilistic* rather than exhaustive (see
-[[Design Decisions|Design-Decisions]]). It is **static by design** — it never executes the target
-(a hard guardrail), so it is *not* a DAST, fuzzer, or symbolic executor.
+[[Design Decisions|Design-Decisions]]). It is **source-static by default**. Optional ASan/runtime
+work executes only an isolated, egress-blocked copy; live verification is a separate authorized,
+scope-locked mode. It is not a fuzzer or symbolic executor.
 
 **Bug-bounty triage is one specialized mode** (scope/RoE ingest, submission drafts, cross-run
 resubmission tracking), not the whole tool — see [[Two Modes|Two-Modes]].
@@ -42,6 +43,7 @@ New to Argo? Read in this order:
 | [Threat-Informed Audit](Feature-Threat-Informed-Audit) | Opt-out web OSINT (CVEs, advisories, project history) feeds the audit before it starts. |
 | [Archetype-Driven Prompts](Feature-Archetype-Driven-Prompts) | Classifies the software first, then writes custom, ground-truth-baked audit prompts for it. |
 | [Adversarial Validation](Feature-Adversarial-Validation) | A second model tries to *refute* every finding before it survives. |
+| [Evidence Contract](Feature-Evidence-Contract) | Deterministically separates technical proof, claim status, and maintainer disposition before reporting. |
 | [Docs & History Corroboration](Feature-Docs-and-History-Corroboration) | Cross-checks survivors against the project's own docs and VCS history. |
 | [Second Opinion](Feature-Second-Opinion) | Opt-in: N independent blind recon+audit passes, merged in before validate — recovers misses, corroborates hits. |
 | [Deep Verify](Feature-Deep-Verify) | Opt-in: one full session per finding independently re-derives it from source and reasons across the whole survivor set — split/merge/correct. |

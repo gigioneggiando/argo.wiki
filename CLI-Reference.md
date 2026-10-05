@@ -17,7 +17,7 @@
 | `asan-poc` | — | opt-in, C/C++ only: model writes a harness, a fixed executor compiles+runs it under ASan/UBSan in a network-isolated container |
 | `runtime` | — | opt-in sandboxed runtime verification → `runtime_results.json` |
 | `live` | — | ⚠️ opt-in, AUTHORIZED USE ONLY: bounded read-only requests to in-scope hosts |
-| `report` | 5 | `REPORT.md` + DRAFT submissions |
+| `report` | evidence + 5 | refreshes the contract, then writes `REPORT.md` + DRAFT submissions |
 | `pipeline` | 1–5 | the whole chain; **stops before any submission** |
 | `fix` | 6 (opt-in) | propose + verify a patch per confirmed finding |
 | `bench` | 7 | score a labeled suite — precision/recall/F1 by archetype + CWE |

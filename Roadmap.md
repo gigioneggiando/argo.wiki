@@ -25,14 +25,20 @@ repo, no auto-submit) — see [[Guardrails & Safety|Guardrails-and-Safety]].
 | 13 | Corroborate verdict/rationale self-consistency backstop | ✅ Done |
 | 14 | Neutral-register prompting: automatic same-backend retry with softened wording on a moderation flag (Codex or Claude's own) | ✅ Done |
 | 15 | Native ASan/UBSan PoC generation (opt-in, C/C++ memory-safety findings) | ✅ Done |
+| 16 | Unified claim/evidence contract: deterministic proof/obligation normalization before report | ✅ Done |
 
 See the individual feature pages linked from [[Home]] for what each of these actually does.
 
 ## Under consideration (next)
 
-Nothing queued right now — the backlog carried here since the last planning pass (native ASan PoC
-generation, neutral-register prompting) shipped 2026-08-12/08-14. Revisit next time there's a real
-campaign pain point worth formalizing, rather than inventing speculative items to fill this section.
+- **Persistent target memory / security model.** Retain typed, provenance-carrying target facts across
+  runs, invalidate them at changed commits, and seed later recon/validation conservatively.
+- **Evidence-gated attack-path composition.** Build chains only when each capability edge is
+  evidenced and identity/deployment context matches.
+- **Context-preserving incremental review.** Use a diff as an invalidation trigger over the target
+  model, not as a narrow scanner.
+- **Public Argo research/editorial site.** Add a public-only, embargo-safe research surface with
+  reproducible links and manual editorial approval.
 
 ## Deliberately deferred
 
