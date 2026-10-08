@@ -44,6 +44,10 @@ New to Argo? Read in this order:
 | [Archetype-Driven Prompts](Feature-Archetype-Driven-Prompts) | Classifies the software first, then writes custom, ground-truth-baked audit prompts for it. |
 | [Adversarial Validation](Feature-Adversarial-Validation) | A second model tries to *refute* every finding before it survives. |
 | [Evidence Contract](Feature-Evidence-Contract) | Deterministically separates technical proof, claim status, and maintainer disposition before reporting. |
+| [Revision-bound Target Memory](Feature-Target-Memory) | Reuses private, provenance-carrying target facts only at the exact source revision. |
+| [Incremental Review](Feature-Incremental-Review) | Uses a diff to prioritize a full-context review and explicitly track stale or invalidated facts. |
+| [Attack-path Composition](Feature-Attack-Path-Composition) | Composes only exact, evidence-backed capability links with matching security context. |
+| [Private Context Packs and Questions](Feature-Context-Packs-and-Review-Questions) | Imports bounded, provenance-bearing architecture context and queues unresolved assumptions privately. |
 | [Docs & History Corroboration](Feature-Docs-and-History-Corroboration) | Cross-checks survivors against the project's own docs and VCS history. |
 | [Second Opinion](Feature-Second-Opinion) | Opt-in: N independent blind recon+audit passes, merged in before validate — recovers misses, corroborates hits. |
 | [Deep Verify](Feature-Deep-Verify) | Opt-in: one full session per finding independently re-derives it from source and reasons across the whole survivor set — split/merge/correct. |

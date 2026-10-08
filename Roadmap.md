@@ -26,17 +26,12 @@ repo, no auto-submit) — see [[Guardrails & Safety|Guardrails-and-Safety]].
 | 14 | Neutral-register prompting: automatic same-backend retry with softened wording on a moderation flag (Codex or Claude's own) | ✅ Done |
 | 15 | Native ASan/UBSan PoC generation (opt-in, C/C++ memory-safety findings) | ✅ Done |
 | 16 | Unified claim/evidence contract: deterministic proof/obligation normalization before report | ✅ Done |
+| 17 | Cumulative reasoning: private target memory, context-preserving incremental review, evidence-gated path composition, private context packs and review questions | ✅ Done |
 
 See the individual feature pages linked from [[Home]] for what each of these actually does.
 
 ## Under consideration (next)
 
-- **Persistent target memory / security model.** Retain typed, provenance-carrying target facts across
-  runs, invalidate them at changed commits, and seed later recon/validation conservatively.
-- **Evidence-gated attack-path composition.** Build chains only when each capability edge is
-  evidenced and identity/deployment context matches.
-- **Context-preserving incremental review.** Use a diff as an invalidation trigger over the target
-  model, not as a narrow scanner.
 - **Public Argo research/editorial site.** Add a public-only, embargo-safe research surface with
   reproducible links and manual editorial approval.
 

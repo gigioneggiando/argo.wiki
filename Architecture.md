@@ -10,11 +10,13 @@ stages, and produces a reviewable report. It writes **no audit logic of its own*
 
 ```
 argo/
-  cli.py            Typer CLI: ingest / recon / run / validate / corroborate / verify / report / pipeline
+  cli.py            Typer CLI: ingest / recon / run / validate / corroborate / verify / compose / questions / report / pipeline
   orchestrator.py   wiring: build a RunContext, generate run IDs, drive the stages
   config.py         PipelineConfig: per-stage models, tool allowlists, budgets, caps
   context.py        RunContext (paths + scope loading + budget guard) + artifact collection
   models.py         pydantic models mirroring the JSON Schemas (Scope, Finding, ...)
+  target_memory.py  private, revision-bound target facts; exact-commit freshness
+  context_pack.py   bounded, credential-screened private architecture context
   schemas.py        Draft-07 validation against scope_schema.json / findings_schema.json
   guardrails.py     tool allowlist enforcement, prohibited-technique assertions, scope filter
   rendering.py      placeholder fill, the .j2 template, the artifact-contract epilogue
@@ -33,8 +35,9 @@ argo/
   verify.py         patch verification on an ISOLATED COPY (applies? compiles? no new errors?)
   benchmark.py      eval: score findings P/R/F1 vs labeled suites (by archetype / CWE) + A/B
   stages/
-    ingest.py  research.py  recon.py  audit.py  sca.py  second_opinion.py  validate.py  corroborate.py
-    deep_verify.py  asan_poc.py  runtime.py  live.py  evidence.py  report.py
+    ingest.py  target_memory.py  incremental.py  research.py  recon.py  audit.py  sca.py
+    second_opinion.py  validate.py  corroborate.py  deep_verify.py  asan_poc.py  runtime.py
+    live.py  evidence.py  review_questions.py  compose.py  report.py
   prompts/          the assets, version-pinned (sha256 recorded per run)
 
 server/             HTTP API on top of the pipeline (FastAPI) — see the Web UI page
@@ -48,6 +51,8 @@ Each stage reads the previous stage's files from `runs/<RUN_ID>/` and writes its
 | Stage | Reads | Writes |
 |---|---|---|
 | 1 Ingest | brief (or none → local review), repo, optional `--links`/`--accepted-risks` | `scope.json`, `meta.json`, read-only `repo/` |
+| MEMORY | canonical target + pinned commit, private local store | `target_memory.json`: up to 24 same-commit fact summaries; stale facts do not seed recon |
+| INCREMENTAL | acquired Git repo, opt-in base ref, target memory | bounded diff/symbol neighborhood and retained/invalidated/stale fact plan; full repository remains in scope |
 | 0 Research | `scope.json` | `research_brief.md`, `threat_intel.json` — see [Threat-Informed Audit](Feature-Threat-Informed-Audit) |
 | 2 Recon | `scope.json`, `repo/`, `research_brief.md` | `repo_profile.json`, `prompts/audit_*.md`, `synthesis_notes.md`, `ground_truth.json` — see [Archetype-Driven Prompts](Feature-Archetype-Driven-Prompts) |
 | 3 Audit | `prompts/`, `repo/` | `findings/<focus>.json`, `variant_logs/<focus>.md` |
@@ -59,11 +64,14 @@ Each stage reads the previous stage's files from `runs/<RUN_ID>/` and writes its
 | ASAN_POC | `validated_findings.json`, full `repo/` | rewritten with a `validation.asan_poc` block per eligible finding (opt-in, C/C++ memory-safety only) — see [ASan PoC Generation](Feature-ASan-PoC) |
 | RUNTIME | `validated_findings.json`, `repo/` | `runtime_results.json` (opt-in) — see [Runtime Verification](Feature-Runtime-Verification) |
 | EVIDENCE | `validated_findings.json`, current-run feedback | rewritten additive claim/evidence contract; no model or probe |
+| QUESTIONS | evidence + recon residual unknowns | optional private `review_questions.json`; non-blocking, provenance-bearing answers require re-validation |
+| COMPOSE | normalized findings | optional `attack_paths.json`; exact capability/precondition links with matching attacker and deployment context |
 | 5 Report | normalized `validated_findings.json` | `REPORT.md`, `submission_drafts/`, ledger rows |
 
-`pipeline` runs 1→5 with the deterministic evidence gate immediately before report (SCA between audit and validate, corroborate after validate — both on by
-default; second-opinion between SCA and validate, verify and asan_poc after corroborate — all
-opt-in, off by default), and **stops before any submission**.
+`pipeline` runs ingest → target memory → optional incremental review → recon → audit → validation
+and optional checks → evidence → optional questions/composition → report, and **stops before any
+submission**. Research and corroboration are the OSINT stages; target memory, question generation,
+and composition are deterministic/local. See the feature pages for privacy boundaries and controls.
 
 ## Evidence contract
 
@@ -72,6 +80,15 @@ has separate technical proof, claim status, and external disposition; a maintain
 becomes technical proof. Stale source/revision snapshots, contradictions, and unsatisfied
 obligations remain visible and block drafts without deleting a finding. See
 [[Evidence Contract|Feature-Evidence-Contract]].
+
+## Cumulative reasoning
+
+[[Revision-bound Target Memory|Feature-Target-Memory]] supplies only private facts from the exact
+source revision. [[Incremental Review|Feature-Incremental-Review]] uses a diff to prioritize recon,
+not to skip unchanged code. [[Private Context Packs and Review Questions|Feature-Context-Packs-and-Review-Questions]]
+keeps operator context private and queues unresolved assumptions without blocking a run.
+[[Attack-path Composition|Feature-Attack-Path-Composition]] adds optional deterministic path
+composition after evidence; it requires exact capability bindings and matching security context.
 
 ## Precision + depth uplift
 

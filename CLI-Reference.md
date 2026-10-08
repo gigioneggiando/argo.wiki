@@ -12,6 +12,9 @@
 | `sca` | SCA | dependency manifests → known-vuln pins (opt-out; no-op without manifests) |
 | `second-opinion` | — | opt-in: N independent blind recon+audit passes, merged into `findings/` |
 | `validate` | 4 | dedup + adversarial validation → `validated_findings.json` |
+| `compose` | opt-in | exact-context attack-path review → `attack_paths.json`; never changes findings or severity |
+| `questions` | opt-in | rebuild the private, non-blocking architecture question queue |
+| `answer-question` | — | record a provenance-bearing answer; affected findings require re-validation |
 | `corroborate` | — | opt-out, networked: cross-check vs. docs + VCS history |
 | `verify` | — | opt-in, offline: independently re-derive each survivor from source, cross-finding aware → split/merge/correct |
 | `asan-poc` | — | opt-in, C/C++ only: model writes a harness, a fixed executor compiles+runs it under ASan/UBSan in a network-isolated container |
@@ -36,6 +39,9 @@ argo second-opinion --run RUN_ID --passes N [--backend BACKEND]
 argo validate --run RUN_ID
 argo verify   --run RUN_ID [--max-findings N]
 argo asan-poc --run RUN_ID [--max-findings N] [--asan-poc-image IMAGE]
+argo compose --run RUN_ID [--max-hops 3] [--max-paths 20]
+argo questions --run RUN_ID
+argo answer-question --run RUN_ID --question rq:ID --answer TEXT --provenance SOURCE
 argo report   --run RUN_ID
 argo pipeline --repo PATH_OR_URL [--brief BRIEF.txt] [--links LINKS.txt] [--commit SHA] [--dry-run] [--smoke]
 argo fix      --run RUN_ID [--no-verify] [--re-audit] [--docker IMAGE] [--build-cmd "CMD"] [--only ID,ID]
@@ -81,11 +87,19 @@ argo quality  [--program P] [--runs-dir DIR]
 | `--verify / --no-verify` | opt-in deep-verify after corroborate: one full session per survivor, cross-finding aware. **Off by default** (most expensive stage). See [Deep Verify](Feature-Deep-Verify) |
 | `--verify-max-findings N` | (`--verify`) cap how many survivors get a deep-verify session |
 | `--accepted-risks FILE` | the vendor's intended/accepted-by-design behaviors — see [Design-Aware Impact Discipline](Feature-Design-Aware-Impact-Discipline) |
+| `--incremental-base REF` | opt-in diff-based prioritization before recon; full-repository review remains mandatory. See [Incremental Review](Feature-Incremental-Review) |
+| `--context-pack FILE` | bounded private architecture/role/business context with per-claim provenance. See [Private Context Packs and Review Questions](Feature-Context-Packs-and-Review-Questions) |
+| `--questions` | opt-in deterministic private question queue after evidence; unanswered questions never pause the run |
 | `--asan-poc` (+ `--asan-poc-max-findings`/`--asan-poc-image`) | opt-in, C/C++ only: sandboxed ASan/UBSan PoC generation after verify. **Off by default.** See [ASan PoC Generation](Feature-ASan-PoC) |
 | `--runtime` (+ `--runtime-image`/`--runtime-run-cmd`) | opt-in sandboxed runtime verification. See [Runtime Verification](Feature-Runtime-Verification) |
 | `--critic-passes N` | completeness-critic re-passes per audit focus. Default 1; `0` disables. |
 | `--dry-run` | ingest + recon, then STOP before any audit |
 | `--smoke` | de-risked real end-to-end check: cheapest models, one focus, low budget/timeout/caps |
+
+Target memory is enabled by default and is stored privately beside the configured runs directory.
+It may be disabled with `PipelineConfig.target_memory_enabled`; only same-commit facts can seed a
+run. Attack-path composition is a separate opt-in command (`argo compose`) after the run and
+requires exact capability/precondition and context matches.
 
 ## `fix`-only options
 
