@@ -46,16 +46,15 @@ webapp/             no-build web UI (vanilla ES modules + CSS) — see the Web U
 
 ## Stage data flow
 
-Stage numbers are stable IDs, not a numerical execution sort. **Stage 1 Ingest** runs first
-because it creates `scope.json`; **Stage 0 Research** consumes it and runs before **Stage 2 Recon**.
-Optional layers use named labels.
+Stage numbers follow execution order. **Stage 0 Ingest** creates `scope.json`; **Stage 1 Research**
+consumes it and runs before **Stage 2 Recon**. Optional layers use named labels.
 
 | Stage | Reads | Writes |
 |---|---|---|
-| 1 Ingest | brief (or none → local review), repo, optional `--links`/`--accepted-risks` | `scope.json`, `meta.json`, read-only `repo/` |
+| 0 Ingest | brief (or none → local review), repo, optional `--links`/`--accepted-risks` | `scope.json`, `meta.json`, read-only `repo/` |
 | MEMORY | canonical target + pinned commit, private local store | `target_memory.json`: up to 24 same-commit fact summaries; stale facts do not seed recon |
 | INCREMENTAL | acquired Git repo, opt-in base ref, target memory | bounded diff/symbol neighborhood and retained/invalidated/stale fact plan; full repository remains in scope |
-| 0 Research | `scope.json` | `research_brief.md`, `threat_intel.json` — see [Threat-Informed Audit](Feature-Threat-Informed-Audit) |
+| 1 Research | `scope.json` | `research_brief.md`, `threat_intel.json` — see [Threat-Informed Audit](Feature-Threat-Informed-Audit) |
 | 2 Recon | `scope.json`, `repo/`, `research_brief.md` | `repo_profile.json`, `prompts/audit_*.md`, `synthesis_notes.md`, `ground_truth.json` — see [Archetype-Driven Prompts](Feature-Archetype-Driven-Prompts) |
 | 3 Audit | `prompts/`, `repo/` | `findings/<focus>.json`, `variant_logs/<focus>.md` |
 | SCA | `repo/` manifests, `scope.json` | `findings/dependencies.json` (opt-out) |
@@ -70,11 +69,11 @@ Optional layers use named labels.
 | COMPOSE | normalized findings | optional `attack_paths.json`; exact capability/precondition links with matching attacker and deployment context |
 | 5 Report | normalized `validated_findings.json` | `REPORT.md`, `submission_drafts/`, ledger rows |
 
-`pipeline` runs Stage 1 Ingest -> target memory -> optional incremental review -> optional Stage 0
+`pipeline` runs Stage 0 Ingest -> target memory -> optional incremental review -> optional Stage 1
 Research -> Stage 2 Recon -> Stage 3 Audit -> SCA / optional second opinion -> Stage 4 Validate
 -> corroborate -> optional verify, ASan PoC, freshness check and runtime -> evidence gate
--> optional questions / composition -> Stage 5 Report. Stage 1 runs before Stage 0 because it creates
-the scope research needs. Research, SCA and corroborate are enabled by default; `--dry-run` stops
+-> optional questions / composition -> Stage 5 Report. Research consumes the scope created by Ingest.
+Research, SCA and corroborate are enabled by default; `--dry-run` stops
 after Stage 2. Pipeline runs stop before submission. Research and corroboration are the OSINT stages;
 target memory, question generation and composition are deterministic/local. See the feature pages for
 privacy boundaries and controls.

@@ -96,7 +96,7 @@ See [[Web UI|Feature-Web-UI]].
 ```bash
 argo pipeline ... --runner mock   # exercises the whole glue with fixtures, zero tokens
 argo pipeline ... --dry-run       # runs ingest+recon, shows generated prompts, then STOPS
-argo pipeline ... --no-research   # skip the Stage-0 web OSINT (fully offline)
+argo pipeline ... --no-research   # skip the Stage-1 web OSINT (fully offline)
 ```
 
 ## Next

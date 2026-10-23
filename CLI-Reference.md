@@ -78,7 +78,7 @@ argo quality  [--program P] [--runs-dir DIR]
 
 | Flag | Meaning |
 |---|---|
-| `--research / --no-research` | Stage-0 web OSINT before recon. **On by default.** See [Threat-Informed Audit](Feature-Threat-Informed-Audit) |
+| `--research / --no-research` | Stage-1 web OSINT before recon. **On by default.** See [Threat-Informed Audit](Feature-Threat-Informed-Audit) |
 | `--sca / --no-sca` | software-composition analysis between audit and validate. **On by default.** |
 | `--second-opinion N` | run N independent blind recon+audit passes, merged in before validate. **Off by default (0).** See [Second Opinion](Feature-Second-Opinion) |
 | `--second-opinion-backend BACKEND` | (`--second-opinion`) run the extra passes on a different backend than the primary, for genuine cross-engine diversity. Default: reuse the primary's backend |

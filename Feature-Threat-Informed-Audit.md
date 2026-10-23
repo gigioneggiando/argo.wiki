@@ -1,4 +1,4 @@
-# Feature: Threat-Informed Audit (Stage 0 — Research)
+# Feature: Threat-Informed Audit (Stage 1 — Research)
 
 **What it is.** Before recon even starts, Argo runs a public **web OSINT** pass: from the program
 brief, links, and name, it gathers CVEs, advisories, and the project's own security history, and

@@ -44,7 +44,7 @@ evidence, not closed forever. Why not:
    post-hoc. Keeping the pipeline LLM-pure isolates the variable under study.
 
 **What's used instead** (cheap, safe, additive, no build): the per-focus recon split, the curated
-vulnerability-class index, Stage-0 web research, and adversarial validation — see
+vulnerability-class index, Stage-1 web research, and adversarial validation — see
 [[Archetype-Driven Prompts|Feature-Archetype-Driven-Prompts]] and
 [[Adversarial Validation|Feature-Adversarial-Validation]].
 

@@ -14,7 +14,7 @@ only the scope/RoE layer changes.
 
 Omit `--brief`, point `--repo` at a **local folder** (it doesn't need to be a git repo, and is
 **never pushed anywhere** — the repo is mounted read-only). Argo synthesizes a minimal
-**source-only** scope from the folder: zero-token ingest (no LLM call for Stage 1), web research
+**source-only** scope from the folder: zero-token ingest (no LLM call for Stage 0), web research
 auto-off.
 
 ```bash

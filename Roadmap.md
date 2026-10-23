@@ -13,7 +13,7 @@ repo, no auto-submit) — see [[Guardrails & Safety|Guardrails-and-Safety]].
 | 1 | Core web UI (paste → run → live progress → results) | ✅ Done |
 | 2 | Settings + "Let the AI choose" + light/dark theme | ✅ Done |
 | 3 | Interactive chat / interrogation layer | ✅ Done |
-| 4 | Context enrichment (vuln index, Stage-0 research) | ◑ Partial — AST metadata deliberately deferred |
+| 4 | Context enrichment (vuln index, Stage-1 research) | ◑ Partial — AST metadata deliberately deferred |
 | 5 | Multi-backend runners (Codex / local-OSS) | ✅ Done |
 | 6 | Remediation (fix) pipeline | ✅ Done |
 | 7 | Benchmarks & evaluation | ✅ Done (core harness) |
