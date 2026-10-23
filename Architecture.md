@@ -46,7 +46,9 @@ webapp/             no-build web UI (vanilla ES modules + CSS) — see the Web U
 
 ## Stage data flow
 
-Each stage reads the previous stage's files from `runs/<RUN_ID>/` and writes its own.
+Stage numbers are stable IDs, not a numerical execution sort. **Stage 1 Ingest** runs first
+because it creates `scope.json`; **Stage 0 Research** consumes it and runs before **Stage 2 Recon**.
+Optional layers use named labels.
 
 | Stage | Reads | Writes |
 |---|---|---|
@@ -68,10 +70,14 @@ Each stage reads the previous stage's files from `runs/<RUN_ID>/` and writes its
 | COMPOSE | normalized findings | optional `attack_paths.json`; exact capability/precondition links with matching attacker and deployment context |
 | 5 Report | normalized `validated_findings.json` | `REPORT.md`, `submission_drafts/`, ledger rows |
 
-`pipeline` runs ingest → target memory → optional incremental review → recon → audit → validation
-and optional checks → evidence → optional questions/composition → report, and **stops before any
-submission**. Research and corroboration are the OSINT stages; target memory, question generation,
-and composition are deterministic/local. See the feature pages for privacy boundaries and controls.
+`pipeline` runs Stage 1 Ingest -> target memory -> optional incremental review -> optional Stage 0
+Research -> Stage 2 Recon -> Stage 3 Audit -> SCA / optional second opinion -> Stage 4 Validate
+-> corroborate -> optional verify, ASan PoC, freshness check and runtime -> evidence gate
+-> optional questions / composition -> Stage 5 Report. Stage 1 runs before Stage 0 because it creates
+the scope research needs. Research, SCA and corroborate are enabled by default; `--dry-run` stops
+after Stage 2. Pipeline runs stop before submission. Research and corroboration are the OSINT stages;
+target memory, question generation and composition are deterministic/local. See the feature pages for
+privacy boundaries and controls.
 
 ## Evidence contract
 
