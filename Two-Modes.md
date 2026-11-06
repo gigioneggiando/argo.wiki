@@ -21,7 +21,7 @@ auto-off.
 argo pipeline --repo ./my-code
 ```
 
-Note the analysis itself: a **cloud backend** (Claude / Codex) sends the source to that provider's
+Note the analysis itself: a **cloud backend** (Claude / Codex / Gemini / Mistral) sends the source to that provider's
 API to analyze it — only a **local / OSS model** (`--codex-oss`) keeps everything fully on-device.
 See [[Multi-Backend|Feature-Multi-Backend]].
 

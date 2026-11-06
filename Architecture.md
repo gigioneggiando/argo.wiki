@@ -20,7 +20,10 @@ argo/
   schemas.py        Draft-07 validation against scope_schema.json / findings_schema.json
   guardrails.py     tool allowlist enforcement, prohibited-technique assertions, scope filter
   rendering.py      placeholder fill, the .j2 template, the artifact-contract epilogue
-  runner.py         AgentRunner interface + HeadlessClaudeRunner · CodexRunner · MockClaudeRunner
+  runner.py         AgentRunner interface + Claude · Codex · Gemini · mock · fallback runners
+  mistral_api.py    Mistral API runner (Argo's own sandboxed tool loop)
+  mistral_vibe.py   Mistral Vibe CLI runner (isolated config)
+  grounding.py      citation grounding: explicit-missing vs unresolved citations
   ranking.py        severity/confidence ordering, ref parsing, dedup_key
   ledger.py         SQLite: llm_calls (cost) + findings_ledger (cross-run dedup)
   progress.py       ProgressReporter -> runs/<id>/status.json (live stage timeline + cost)
@@ -135,8 +138,8 @@ class AgentRunner(ABC):
 `run()` sanitizes the tool allowlist and asserts no network tool, computes the per-session budget,
 delegates to the backend, strictly parses the result envelope, logs the call to the ledger
 (always, even on error), and enforces per-session caps. See [[Multi-Backend|Feature-Multi-Backend]]
-for the concrete backends (`HeadlessClaudeRunner`, `CodexRunner`, `MockClaudeRunner`,
-`FallbackRunner`).
+for the concrete backends (`HeadlessClaudeRunner`, `CodexRunner`, `GeminiRunner`,
+`MistralApiRunner`, `MistralVibeRunner`, `MockClaudeRunner`, `FallbackRunner`).
 
 ## Files are the source of truth
 

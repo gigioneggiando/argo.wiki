@@ -1,53 +1,67 @@
 # Feature: Multi-Backend
 
 Argo runs the same multi-stage pipeline on a **swappable agent backend**, so you can run it with
-whatever you already have — **Claude Code**, the **Codex CLI** (OpenAI), or a **local/open-source**
-model — without changing any audit logic. This also makes Argo a vehicle for a clean **cross-model
+whatever you already have — **Claude Code**, the **Codex CLI** (OpenAI), the **Gemini CLI** (Google),
+**Mistral** (API or Vibe CLI), or a **local/open-source** model — without changing any audit logic. This also makes Argo a vehicle for a clean **cross-model
 comparison**: identical prompts and pipeline, different model, directly comparable results.
 
 ```
 AgentRunner (ABC)
 ├─ HeadlessClaudeRunner   # `claude -p` — Claude Code
-├─ CodexRunner            # `codex exec` — OpenAI, or local/OSS via --oss
+├─ CodexRunner            # `codex exec` — OpenAI, or local/OSS via --oss / a vLLM provider
+├─ GeminiRunner           # `gemini` — Google, tiered per stage
+├─ MistralApiRunner       # Mistral API + Argo's own sandboxed tool loop (any OS)
+├─ MistralVibeRunner      # `vibe` CLI under an isolated, Argo-written config
 ├─ MockClaudeRunner       # fixtures (zero tokens; the test suite)
 └─ FallbackRunner         # wraps an ordered chain of the above (resilience, below)
 ```
 
-`--runner {headless|codex|mock}` picks the backend (default `headless` = Claude Code).
+`--runner {headless|codex|gemini|mistral-api|mistral-vibe|mock}` picks the backend (default
+`headless` = Claude Code). `--stage-runner STAGE=BACKEND` mixes providers per stage.
 
 ## The guardrails are backend-neutral, enforced per backend
 
 One `SessionPolicy` — no network except the two OSINT stages (`research` + `corroborate`), and the
 repo is never writable — and each backend translates it into its own dialect:
 
-| Guarantee | Claude | Codex |
-|---|---|---|
-| Repo read-only | via `--add-dir` + chmod | outside the workspace + chmod, never `--add-dir`'d |
-| Writes only scratch | session cwd = scratch | `-s workspace-write`, cwd = scratch |
-| No network (default) | tools stripped from allowlist | OS sandbox denies egress |
-| Network only for research/corroborate | OSINT tools kept for those stages | network re-enabled only for those stages |
-| Never a sandbox escape | network/mutation tools always disallowed | never `danger-full-access` |
+| Guarantee | Claude | Codex | Gemini |
+|---|---|---|---|
+| Repo read-only | via `--add-dir` + chmod | outside the workspace + chmod, never `--add-dir`'d | `--include-directories` + chmod |
+| Writes only scratch | session cwd = scratch | `-s workspace-write`, cwd = scratch | session cwd = scratch |
+| No network (default) | tools stripped from allowlist | OS sandbox denies egress | Policy Engine denies web tools and the shell |
+| Network only for research/corroborate | OSINT tools kept for those stages | network re-enabled only for those stages | web-tool deny rules omitted for those stages |
+| Never a sandbox escape | network/mutation tools always disallowed | never `danger-full-access` | shell always denied |
 
-Both mappings are unit-tested independently. See [[Guardrails & Safety|Guardrails-and-Safety]].
+**Mistral** has no web tools, so both Mistral backends refuse the two OSINT stages up front (run with
+`--no-research --no-corroborate` or route those stages elsewhere). `mistral-api` executes only Argo's
+own read/list/glob/grep/write tools, confined by `realpath` to the repo copy and the scratch dir;
+`mistral-vibe` runs with shells disabled and writes denied outside its scratch workdir. On every
+backend the repo copy is also chmod'ed read-only at ingest and **fingerprinted before and after each
+session**: any change fails the session closed (`repo_mutated`). Each mapping is unit-tested. See
+[[Guardrails & Safety|Guardrails-and-Safety]].
 
-## Local / open-source models (Ollama / LM Studio)
+## Local / open-source models (Ollama / LM Studio / vLLM)
 
-Any model Ollama or LM Studio serves works — including Qwen (`qwen2.5-coder`, `qwen3`) and DeepSeek
-(`deepseek-coder`, `deepseek-v3`, `deepseek-r1`):
+Any model Ollama or LM Studio serves works, including Qwen and DeepSeek:
 
 ```bash
-ollama pull qwen2.5-coder:32b
+ollama pull qwen3.8:27b
 python -m argo.cli pipeline --runner codex --codex-oss --codex-local-provider ollama \
-  --codex-model qwen2.5-coder:32b --brief BRIEF.txt --repo PATH
+  --codex-model qwen3.8:27b --codex-context-window 131072 --brief BRIEF.txt --repo PATH
 ```
 
-Cost is ~$0 for local models. **Caveat: capability, not plumbing.** Some stages are format-strict —
-recon must emit prompts carrying the RoE/prohibited-techniques anchors verbatim, audit must emit
-schema-valid JSON. A capable coder model clears the bar; very small (~7B) models may not — exactly
-what the [[Benchmarks & Costs|Feature-Benchmarks-and-Costs]] harness measures.
+A **vLLM** (or any OpenAI-compatible) server works through a custom provider in Codex's own
+`CODEX_HOME/config.toml`; Argo needs no extra flag (exact config in `docs/backends.md`).
 
-Cost note: Claude Code returns real `total_cost_usd` per call; Codex reports tokens, not dollars, so
-Argo *estimates* USD from a price table (unknown/OSS/local models estimate to $0). The consequence:
+**Caveat: capability, not plumbing.** Some stages are format-strict — recon must emit prompts
+carrying the RoE/prohibited-techniques anchors verbatim, audit must emit schema-valid JSON. On a
+moquette replay (11 maintainer-validated bugs, 2026-11) DeepSeek-V4.1-Flash and Qwen3.8-27B reached
+8/11 in their best run, while Qwen3.5-9B found none; variance between runs is large, which is what the
+[[Benchmarks & Costs|Feature-Benchmarks-and-Costs]] harness measures.
+
+Cost note: Claude Code returns real `total_cost_usd` per call; Codex, Gemini and Mistral report
+tokens, so Argo *estimates* USD from the pinned model catalog. A local model is estimated at $0 but
+recorded as `cost_source = unknown`, never as proven free. The consequence:
 with Codex, the hard mid-session budget kill is unavailable — the per-run budget abort between
 stages still applies, on the estimated cost.
 
@@ -120,7 +134,14 @@ from exactly where it stopped — printed automatically on any interruption, inc
 python -m argo.cli pipeline --smoke                                              # Claude
 python -m argo.cli pipeline --smoke --runner codex                               # Codex/OpenAI
 python -m argo.cli pipeline --smoke --runner codex --codex-oss --codex-local-provider ollama
+python -m argo.cli pipeline --smoke --runner gemini                              # Gemini
+python -m argo.cli pipeline --smoke --runner mistral-api                         # Mistral API
 ```
+
+`--smoke` is a real, cheap model run (not free). `argo catalog show` lists every pinned model with its
+price and status (`current` / `deprecated` / `retired`); `argo catalog validate` checks the snapshot.
+Which models a login can actually use depends on its plan: a refusal is classified as
+`model_unavailable` and moves to the next account or fallback backend.
 
 ## Model landscape (why the backend is swappable)
 

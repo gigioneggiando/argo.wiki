@@ -36,7 +36,7 @@ python -m argo.cli pipeline --repo ./your-code
 ```
 
 The repo is mounted read-only and never pushed anywhere; a local/OSS model keeps the source fully
-on-device, a cloud backend (Claude/Codex) sends it to that provider's API to analyze it. See
+on-device, a cloud backend (Claude / Codex / Gemini / Mistral) sends it to that provider's API to analyze it. See
 [[Two Modes|Two-Modes]] for the full comparison with bug-bounty mode.
 
 **A cheap, real, end-to-end sanity check** (~$1, one focus, tight caps):
@@ -75,7 +75,9 @@ Full flag reference: [[CLI Reference|CLI-Reference]].
 ```bash
 argo pipeline ...                                                  # default: Claude Code (headless)
 argo pipeline ... --runner codex                                   # Codex CLI / OpenAI
-argo pipeline ... --runner codex --codex-oss --codex-local-provider ollama --codex-model qwen2.5-coder:32b
+argo pipeline ... --runner codex --codex-oss --codex-local-provider ollama --codex-model qwen3.8:27b
+argo pipeline ... --runner gemini                                  # Gemini CLI / Google
+argo pipeline ... --runner mistral-api --no-research --no-corroborate   # Mistral API
 argo pipeline ... --runner mock                                    # free fixtures
 ```
 

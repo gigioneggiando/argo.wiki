@@ -59,7 +59,8 @@ attempt couldn't settle it from source alone (kept, flagged).
 pinned versions with known advisories as a `dependencies` focus (CWE-1104).
 
 **Runner / backend** — the swappable engine behind the `AgentRunner` interface: `headless` (Claude
-Code), `codex` (Codex CLI / OpenAI / local-OSS), or `mock` (free fixtures). See
+Code), `codex` (Codex CLI / OpenAI / local-OSS), `gemini` (Gemini CLI), `mistral-api` / `mistral-vibe`
+(Mistral), or `mock` (free fixtures). See
 [Multi-Backend](Feature-Multi-Backend).
 
 **Session policy** — the per-stage capability contract (*no network except the two OSINT stages; repo
@@ -108,7 +109,7 @@ no code path that writes into `repo/`. Even [remediation](Feature-Remediation-an
 isolated copy and only emits proposed diffs.
 
 **Does it send my code to a third party?**
-Depends on the backend. A **cloud** backend (Claude / Codex-OpenAI) sends the source to that
+Depends on the backend. A **cloud** backend (Claude / Codex-OpenAI / Gemini / Mistral) sends the source to that
 provider's API to analyze it. A **local / OSS** model (`--codex-oss`) keeps everything on-device. The
 repo is never pushed to a git remote either way. See [Multi-Backend](Feature-Multi-Backend).
 
@@ -135,8 +136,9 @@ an `argo-runtime.json`, or the repo's own Dockerfile). With none of those it gra
 findings keep their static verdict. See [Runtime Verification](Feature-Runtime-Verification).
 
 **Codex runs show `$0` cost — is that real?**
-Codex reports tokens, not dollars, so Argo estimates USD from a price table (unknown/OSS/local models
-estimate to $0; tokens are still logged). The mid-session hard budget kill is therefore unavailable
+Codex reports tokens, not dollars, so Argo estimates USD from the pinned model catalog. A model with a
+known price gets a real estimate; an unknown or local model is estimated at $0 but marked
+`cost_source = unknown`, never as proven free (tokens are still logged). The mid-session hard budget kill is therefore unavailable
 on Codex — only the between-stages budget abort applies. See [Multi-Backend](Feature-Multi-Backend).
 
 **Can I run fully offline?**

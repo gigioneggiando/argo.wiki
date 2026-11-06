@@ -10,7 +10,8 @@ vulnerability report.
 The core idea: start from reusable general prompts and **automatically enrich** them with
 target-specific context (stack, endpoints, docs, advisory history), so every audit runs with
 tailored prompts instead of generic ones. It runs on whatever you have: **Claude Code**, the
-**Codex CLI** (OpenAI), or a **local open-source model**.
+**Codex CLI** (OpenAI), the **Gemini CLI** (Google), **Mistral** (API or Vibe CLI), or a **local
+open-source model** (Ollama, LM Studio, vLLM).
 
 ![End-to-end pipeline flow](https://raw.githubusercontent.com/gigioneggiando/argo/main/docs/diagrams/pipeline_flow.svg)
 
@@ -52,7 +53,7 @@ New to Argo? Read in this order:
 | [Second Opinion](Feature-Second-Opinion) | Opt-in: N independent blind recon+audit passes, merged in before validate — recovers misses, corroborates hits. |
 | [Deep Verify](Feature-Deep-Verify) | Opt-in: one full session per finding independently re-derives it from source and reasons across the whole survivor set — split/merge/correct. |
 | [Design-Aware Impact Discipline](Feature-Design-Aware-Impact-Discipline) | Injects the vendor's accepted-by-design behaviors; blocks reflexive over-claiming. |
-| [Multi-Backend](Feature-Multi-Backend) | Same pipeline on Claude Code, the Codex CLI, or a local/OSS model — plus multi-account fallback. |
+| [Multi-Backend](Feature-Multi-Backend) | Same pipeline on Claude Code, Codex, Gemini, Mistral, or a local/OSS model — plus multi-account fallback. |
 | [Remediation & Fixes](Feature-Remediation-and-Fixes) | Opt-in: proposes a patch per finding and verifies it compiles on an isolated copy. |
 | [Interrogation Chat](Feature-Interrogation-Chat) | Ask "why didn't you find X?" — with a real re-validation path, not just a chatty answer. |
 | [Runtime Verification](Feature-Runtime-Verification) | Opt-in: boots the OSS target in a sealed sandbox and confirms findings with a real HTTP PoC. |

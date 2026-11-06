@@ -36,9 +36,13 @@ Before the expensive adversarial fan-out, two cheap passes run:
   little extra validation later; a wrong merge would silently drop a real, distinct finding.
 - **Citation grounding** is a deterministic, zero-LLM check that a finding's cited file/symbol
   actually exists in *this* repo — catching a hallucinated citation (e.g. a finding that cites code
-  from a completely different, similarly-named project) before spending a session validating it. A
-  finding whose primary file doesn't exist anywhere in the repo is auto-dropped; a finding with an
-  absent cited symbol is kept but confidence-downgraded with a warning surfaced to the validator.
+  from a completely different, similarly-named project) before spending a session validating it.
+  A citation that names one real file in another form (`io.x.Foo.bar():26`, a prefix-truncated path)
+  is first rewritten to that file, so the validator reads the right code. Only a primary citation
+  that is an **explicit file path existing nowhere** in the repo is auto-dropped. A symbol-style or
+  ambiguous citation (`auth.Session.Check()`, `crate::x::y`) is kept as *unresolved* with confidence
+  one notch down and a note telling the validator this is not proof the code is absent; an absent
+  cited symbol is likewise kept and downgraded.
 
 ## Batched sessions
 

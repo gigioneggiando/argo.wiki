@@ -1,6 +1,6 @@
-<svg width="760" viewBox="0 0 760 570" role="img" font-family="-apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<svg width="760" viewBox="0 0 760 592" role="img" font-family="-apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif" xmlns="http://www.w3.org/2000/svg">
 <title>Capability map — who gets what</title>
-<desc>Argo's sessions fall into three disjoint capability zones. Code sessions (recon, audit, validate, verify, report, fix, chat, and the opt-in ASan/UBSan PoC-generation stage's harness-authoring session) get a read-only repo and no network. OSINT sessions (research and corroborate) get web search/fetch but no repo, and never touch the program's live in-scope hosts. Sandboxed probes (runtime and live) are opt-in, capped, and scope-locked: runtime builds the target into an egress-blocked loopback-only container, and live makes read-only, in-scope-only, audit-logged requests only for authorized engagements. The ASan PoC stage's own compile-and-run step is stricter still: a fixed, non-LLM executor (never the model) runs it in a container with no network at all, not even loopback. Deterministic data-only stages include target memory, incremental planning, private review questions, attack-path composition, and the evidence gate. No session ever holds both repo access and network access at the same time.</desc>
+<desc>Argo's sessions fall into three disjoint capability zones. Code sessions (recon, audit, SCA, second opinion, validate, verify, fix, chat, and the opt-in ASan/UBSan PoC-generation stage's harness-authoring session) get a read-only repo and no network. OSINT sessions (research and corroborate) get web search/fetch but no repo, and never touch the program's live in-scope hosts. Sandboxed probes (runtime and live) are opt-in, capped, and scope-locked: runtime builds the target into an egress-blocked loopback-only container, and live makes read-only, in-scope-only, audit-logged requests only for authorized engagements. The ASan PoC stage's own compile-and-run step is stricter still: a fixed, non-LLM executor (never the model) runs it in a container with no network at all, not even loopback. Deterministic data-only stages include target memory, incremental planning, private review questions, attack-path composition, and the evidence gate. No session ever holds both repo access and network access at the same time. Report rendering, the evidence gate, target memory, incremental review, review questions and composition are deterministic and use no model; the opt-in freshness check only fetches git history.</desc>
 
 <!-- Zone A: code sessions -->
 <rect x="24" y="72" width="224" height="378" rx="10" fill="#F4F2EB" stroke="#5F5E5A" stroke-width="1"/>
@@ -15,7 +15,7 @@
 <rect x="40" y="248" width="192" height="30" rx="6" fill="#FCFBF8" stroke="#534AB7" stroke-width="0.8" stroke-dasharray="3 3"/>
 <text x="52" y="267" font-size="12" fill="#26215C">verify (opt-in, deep)</text>
 <rect x="40" y="286" width="192" height="30" rx="6" fill="#FCFBF8" stroke="#9A968E" stroke-width="0.5"/>
-<text x="52" y="305" font-size="12" fill="#2C2C2A">report</text>
+<text x="52" y="305" font-size="12" fill="#2C2C2A">sca &#183; second opinion</text>
 <rect x="40" y="324" width="192" height="30" rx="6" fill="#FCFBF8" stroke="#9A968E" stroke-width="0.5"/>
 <text x="52" y="343" font-size="12" fill="#2C2C2A">fix (opt-in)</text>
 <rect x="40" y="362" width="192" height="30" rx="6" fill="#FCFBF8" stroke="#9A968E" stroke-width="0.5"/>
@@ -54,5 +54,6 @@
 <!-- caption -->
 <text x="380" y="490" text-anchor="middle" font-size="13" font-weight="500" fill="#2C2C2A">Two disjoint capabilities</text>
 <text x="380" y="510" text-anchor="middle" font-size="12" fill="#5F5E5A">no session ever holds both repo access and network access at the same time</text>
-<text x="380" y="546" text-anchor="middle" font-size="12" fill="#2A8C73">Data-only stages: target memory · incremental review · questions · compose · evidence gate</text>
+<text x="380" y="546" text-anchor="middle" font-size="12" fill="#2A8C73">No-model stages: target memory · incremental review · evidence · questions · compose · report</text>
+<text x="380" y="568" text-anchor="middle" font-size="11" fill="#6F6E69">Freshness check (opt-in): deterministic git-history fetch for cited files · no model session</text>
 </svg>

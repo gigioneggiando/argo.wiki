@@ -82,10 +82,10 @@
 <text x="372" y="140" font-size="12" fill="#2C2C2A">Duplicate of same root cause &#8594; merged into one</text>
 
 <rect x="360" y="189" width="352" height="38" rx="7" fill="#F5ECEA" stroke="#B0483E" stroke-width="0.8"/>
-<text x="372" y="212" font-size="12" fill="#8A3A31">Cited file absent in repo &#8594; dropped (hallucination)</text>
+<text x="372" y="212" font-size="12" fill="#8A3A31">Explicit file absent in repo &#8594; dropped (hallucination)</text>
 
 <rect x="360" y="233" width="352" height="38" rx="7" fill="#F6F0E6" stroke="#C08A2E" stroke-width="0.8"/>
-<text x="372" y="256" font-size="12" fill="#8A6420">Cited symbol unproven &#8594; confidence downgraded</text>
+<text x="372" y="256" font-size="12" fill="#8A6420">Symbol unproven / unmapped cite &#8594; kept, confidence &#8722;1</text>
 
 <rect x="360" y="301" width="352" height="38" rx="7" fill="#F6F0E6" stroke="#C08A2E" stroke-width="0.8"/>
 <text x="372" y="324" font-size="12" fill="#8A6420">Uncertain &#8594; needs_runtime_verification (kept)</text>
